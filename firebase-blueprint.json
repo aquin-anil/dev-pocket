@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated developer profile and account preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name of the developer." },
+        "username": { "type": "string", "description": "Handle or username." },
+        "email": { "type": "string", "description": "Account email address." },
+        "photoUrl": { "type": "string", "description": "Profile photo URL." },
+        "developerLevel": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Senior"] },
+        "favoriteLanguages": { "type": "array", "description": "List of favorite programming languages (max 16)." },
+        "subscriptionTier": { "type": "string", "enum": ["FREE", "PRO"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on update." }
+      },
+      "required": ["userId", "displayName", "username", "developerLevel", "subscriptionTier", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Developer coding project record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "language": { "type": "string" },
+        "category": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED", "ARCHIVED"] },
+        "githubRepo": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "description", "language", "category", "notes", "status", "favorite", "createdAt", "updatedAt"]
+    },
+    "CodeSnippet": {
+      "title": "CodeSnippet",
+      "description": "Reusable saved code snippet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "code": { "type": "string" },
+        "language": { "type": "string" },
+        "folder": { "type": "string" },
+        "tags": { "type": "array" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "code", "language", "folder", "tags", "favorite", "createdAt", "updatedAt"]
+    },
+    "LearningProgress": {
+      "title": "LearningProgress",
+      "description": "Per-course lesson completions, bookmarks, and quiz score.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "completedLessons": { "type": "array" },
+        "bookmarkedLessons": { "type": "array" },
+        "lastLessonId": { "type": "string" },
+        "quizScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "completedLessons", "bookmarkedLessons", "lastLessonId", "quizScore", "createdAt", "updatedAt"]
+    },
+    "AiSession": {
+      "title": "AiSession",
+      "description": "DevAI chat session summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "modelName": { "type": "string" },
+        "preview": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "modelName", "preview", "createdAt", "updatedAt"]
+    },
+    "ApiCollectionItem": {
+      "title": "ApiCollectionItem",
+      "description": "Saved HTTP endpoint in an API collection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "collectionName": { "type": "string" },
+        "name": { "type": "string" },
+        "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] },
+        "url": { "type": "string" },
+        "headersJson": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "collectionName", "name", "method", "url", "headersJson", "body", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences owned by userId."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "User's synced coding projects."
+    },
+    "/users/{userId}/snippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/CodeSnippet" },
+      "description": "User's synced code snippets."
+    },
+    "/users/{userId}/learning_progress/{courseId}": {
+      "schema": { "$ref": "#/entities/LearningProgress" },
+      "description": "User's synced learning center course progress."
+    },
+    "/users/{userId}/ai_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AiSession" },
+      "description": "User's DevAI conversation summaries."
+    },
+    "/users/{userId}/api_collections/{itemId}": {
+      "schema": { "$ref": "#/entities/ApiCollectionItem" },
+      "description": "User's saved API collection requests."
+    }
+  }
+}

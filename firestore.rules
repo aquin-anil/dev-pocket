@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestampsOnCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTimestampsOnUpdate(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.username is string && data.username.size() >= 1 && data.username.size() <= 40 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.developerLevel in ['Beginner', 'Intermediate', 'Advanced', 'Senior'] &&
+             (!('favoriteLanguages' in data) || (data.favoriteLanguages is list && data.favoriteLanguages.size() <= 16 && (data.favoriteLanguages.size() == 0 || data.favoriteLanguages[0] is string))) &&
+             data.subscriptionTier in ['FREE', 'PRO'];
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.language is string && data.language.size() >= 1 && data.language.size() <= 30 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.notes is string && data.notes.size() <= 5000 &&
+             data.status in ['ACTIVE', 'COMPLETED', 'ARCHIVED'] &&
+             (!('githubRepo' in data) || (data.githubRepo is string && data.githubRepo.size() <= 150)) &&
+             data.favorite is bool;
+    }
+
+    function isValidSnippet(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 50000 &&
+             data.language is string && data.language.size() >= 1 && data.language.size() <= 30 &&
+             data.folder is string && data.folder.size() >= 1 && data.folder.size() <= 50 &&
+             data.tags is list && data.tags.size() <= 10 && (data.tags.size() == 0 || data.tags[0] is string) &&
+             data.favorite is bool;
+    }
+
+    function isValidLearningProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 50 &&
+             data.completedLessons is list && data.completedLessons.size() <= 30 && (data.completedLessons.size() == 0 || data.completedLessons[0] is string) &&
+             data.bookmarkedLessons is list && data.bookmarkedLessons.size() <= 30 && (data.bookmarkedLessons.size() == 0 || data.bookmarkedLessons[0] is string) &&
+             data.lastLessonId is string && data.lastLessonId.size() <= 50 &&
+             data.quizScore is int && data.quizScore >= 0 && data.quizScore <= 100;
+    }
+
+    function isValidAiSession(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 60 &&
+             data.preview is string && data.preview.size() <= 300;
+    }
+
+    function isValidApiCollectionItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.collectionName is string && data.collectionName.size() >= 1 && data.collectionName.size() <= 80 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.method in ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 1000 &&
+             data.headersJson is string && data.headersJson.size() <= 5000 &&
+             data.body is string && data.body.size() <= 20000;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'username', 'developerLevel', 'subscriptionTier', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'username', 'email', 'photoUrl', 'developerLevel', 'favoriteLanguages', 'subscriptionTier', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId) &&
+        isValidTimestampsOnCreate(incoming());
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        isValidTimestampsOnUpdate(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'email', 'photoUrl', 'developerLevel', 'favoriteLanguages', 'subscriptionTier', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(projectId) &&
+          incoming().keys().hasAll(['userId', 'name', 'description', 'language', 'category', 'notes', 'status', 'favorite', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'description', 'language', 'category', 'notes', 'status', 'githubRepo', 'favorite', 'createdAt', 'updatedAt']) &&
+          isValidProject(incoming(), userId) &&
+          isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) && isValidId(projectId) &&
+          isValidProject(incoming(), userId) &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'language', 'category', 'notes', 'status', 'githubRepo', 'favorite', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /snippets/{snippetId} {
+        allow get: if isOwner(userId) && isValidId(snippetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(snippetId) &&
+          incoming().keys().hasAll(['userId', 'title', 'description', 'code', 'language', 'folder', 'tags', 'favorite', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'description', 'code', 'language', 'folder', 'tags', 'favorite', 'createdAt', 'updatedAt']) &&
+          isValidSnippet(incoming(), userId) &&
+          isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) && isValidId(snippetId) &&
+          isValidSnippet(incoming(), userId) &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'code', 'language', 'folder', 'tags', 'favorite', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(snippetId);
+      }
+
+      match /learning_progress/{courseId} {
+        allow get: if isOwner(userId) && isValidId(courseId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(courseId) &&
+          incoming().keys().hasAll(['userId', 'courseId', 'completedLessons', 'bookmarkedLessons', 'lastLessonId', 'quizScore', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'courseId', 'completedLessons', 'bookmarkedLessons', 'lastLessonId', 'quizScore', 'createdAt', 'updatedAt']) &&
+          isValidLearningProgress(incoming(), userId) &&
+          isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) && isValidId(courseId) &&
+          isValidLearningProgress(incoming(), userId) &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['courseId', 'completedLessons', 'bookmarkedLessons', 'lastLessonId', 'quizScore', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(courseId);
+      }
+
+      match /ai_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(sessionId) &&
+          incoming().keys().hasAll(['userId', 'title', 'modelName', 'preview', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'modelName', 'preview', 'createdAt', 'updatedAt']) &&
+          isValidAiSession(incoming(), userId) &&
+          isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) && isValidId(sessionId) &&
+          isValidAiSession(incoming(), userId) &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'modelName', 'preview', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /api_collections/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(itemId) &&
+          incoming().keys().hasAll(['userId', 'collectionName', 'name', 'method', 'url', 'headersJson', 'body', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'collectionName', 'name', 'method', 'url', 'headersJson', 'body', 'createdAt', 'updatedAt']) &&
+          isValidApiCollectionItem(incoming(), userId) &&
+          isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) && isValidId(itemId) &&
+          isValidApiCollectionItem(incoming(), userId) &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['collectionName', 'name', 'method', 'url', 'headersJson', 'body', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+    }
+  }
+}

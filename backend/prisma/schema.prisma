@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  email               String   @unique
+  username            String   @unique
+  displayName         String
+  passwordHash        String?
+  googleSub           String?  @unique
+  avatarUrl           String?
+  developerLevel      String   @default("Intermediate")
+  favoriteLanguages   String[] @default(["Kotlin", "TypeScript", "Python"])
+  subscriptionTier    String   @default("FREE")
+  githubLogin         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  projects            Project[]
+  snippets            CodeSnippet[]
+  files               CodeFile[]
+  apiCollections      ApiCollection[]
+  apiHistory          ApiRequestHistory[]
+  aiSessions          AiChatSession[]
+  learningProgress    LearningProgress[]
+  notifications       Notification[]
+  settings            UserSettings?
+  toolHistories       ToolHistory[]
+}
+
+model UserSettings {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  themeMode           String   @default("DARK")
+  accentColor         String   @default("CYAN")
+  editorFontSizeSp    Int      @default(14)
+  editorTheme         String   @default("MIDNIGHT_NAVY")
+  autoSaveEditor      Boolean  @default(true)
+  aiProvider          String   @default("GEMINI")
+  learningReminders   Boolean  @default(true)
+  challengeReminders  Boolean  @default(true)
+  projectReminders    Boolean  @default(true)
+  syncUpdates         Boolean  @default(true)
+  devNews             Boolean  @default(false)
+  updatedAt           DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  language    String
+  category    String   @default("General")
+  notes       String   @default("")
+  status      String   @default("ACTIVE")
+  githubRepo  String?
+  favorite    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files CodeFile[]
+
+  @@index([userId, updatedAt])
+}
+
+model CodeFile {
+  id         String   @id @default(cuid())
+  userId     String
+  projectId  String?
+  name       String
+  language   String
+  content    String   @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, updatedAt])
+}
+
+model CodeSnippet {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String   @default("")
+  code        String   @db.Text
+  language    String
+  folder      String   @default("General")
+  tags        String[] @default([])
+  favorite    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, folder])
+}
+
+model ApiCollection {
+  id             String   @id @default(cuid())
+  userId         String
+  collectionName String   @default("Default")
+  name           String
+  method         String
+  url            String
+  headersJson    Json     @default("{}")
+  body           String   @default("") @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, collectionName])
+}
+
+model ApiRequestHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  method      String
+  url         String
+  statusCode  Int
+  latencyMs   Int
+  headersJson Json     @default("{}")
+  response    String   @default("") @db.Text
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AiChatSession {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  modelName String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AiChatMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AiChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  session AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+}
+
+model LearningCourse {
+  id               String   @id
+  title            String
+  subtitle         String
+  difficulty       String
+  estimatedMinutes Int
+  lessonsJson      Json
+  quizJson         Json
+  updatedAt        DateTime @updatedAt
+}
+
+model LearningProgress {
+  id                String   @id @default(cuid())
+  userId            String
+  courseId          String
+  completedLessons  String[] @default([])
+  bookmarkedLessons String[] @default([])
+  lastLessonId      String   @default("")
+  quizScore         Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  category  String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+model ToolHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  toolId    String
+  summary   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

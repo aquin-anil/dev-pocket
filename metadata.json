@@ -1,0 +1,6 @@
+{
+  "name": "DevPocket",
+  "description": "Everything a developer needs, in one pocket — mobile code editor, 36+ developer and network tools, API tester, GitHub manager, snippet and project manager, learning center, and DevAI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
