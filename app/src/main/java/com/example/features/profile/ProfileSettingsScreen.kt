@@ -79,6 +79,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.credentials.CredentialManager
 import coil.compose.AsyncImage
+import com.example.BuildConfig
 import com.example.R
 import com.example.core.prefs.AccentColorOption
 import com.example.core.prefs.AiProviderOption
@@ -460,6 +461,25 @@ fun ProfileSettingsScreen(
                     TextButton(onClick = { showPrivacyDialog = true }, modifier = Modifier.weight(1f)) { Text("Privacy") }
                     TextButton(onClick = { showTermsDialog = true }, modifier = Modifier.weight(1f)) { Text("Terms") }
                 }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "APK Version",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) • ${BuildConfig.BUILD_TYPE}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("apk_version_text")
+                    )
+                }
                 if (isSignedIn) {
                     Button(
                         onClick = { showDeleteConfirm = true },
@@ -523,7 +543,14 @@ fun ProfileSettingsScreen(
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             title = { Text("About DevPocket") },
-            text = { Text("DevPocket v1.0\nEverything a developer needs, in one pocket.\n\nBuilt with Kotlin, Jetpack Compose, Material 3, Room, DataStore, and Firebase.") },
+            text = {
+                Text(
+                    "DevPocket v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})\n" +
+                        "Package: ${BuildConfig.APPLICATION_ID}\n" +
+                        "Everything a developer needs, in one pocket.\n\n" +
+                        "Built with Kotlin, Jetpack Compose, Material 3, Room, DataStore, and Firebase."
+                )
+            },
             confirmButton = { TextButton(onClick = { showAboutDialog = false }) { Text("OK") } }
         )
     }
