@@ -2,6 +2,13 @@
 
 DevPocket is an Android developer toolkit (Kotlin + Jetpack Compose + Material 3) paired with an optional Node.js / Fastify / PostgreSQL + Prisma backend API and Firebase Cloud Sync + Firebase AI Logic integration.
 
+## Direct Links & APK
+
+- **Live Preview (Streaming Emulator):** [Open DevPocket Preview](https://ais-dev-egf7vyhplmxbng3d6ox6ub-524577821568.asia-southeast1.run.app)
+- **Shared App Link:** [Open Shared DevPocket App](https://ais-pre-egf7vyhplmxbng3d6ox6ub-524577821568.asia-southeast1.run.app)
+- **Debug APK (`v1.0`, Build `1`):** [`app/build/outputs/apk/debug/app-debug.apk`](app/build/outputs/apk/debug/app-debug.apk) *(or generate & download APK/AAB directly from the AI Studio settings menu)*
+- **REST API Reference:** [`backend/API.md`](backend/API.md)
+
 ---
 
 ## Features
@@ -81,4 +88,4 @@ Set keystore environment variables (`KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASS
    npm test
    ```
 
-See `backend/API.md` for full endpoint documentation.
+See [`backend/API.md`](backend/API.md) for full endpoint documentation.
