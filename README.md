@@ -6,7 +6,10 @@ DevPocket is an Android developer toolkit (Kotlin + Jetpack Compose + Material 3
 
 - **Live Preview (Streaming Emulator):** [Open DevPocket Preview](https://ais-dev-egf7vyhplmxbng3d6ox6ub-524577821568.asia-southeast1.run.app)
 - **Shared App Link:** [Open Shared DevPocket App](https://ais-pre-egf7vyhplmxbng3d6ox6ub-524577821568.asia-southeast1.run.app)
-- **Debug APK (`v1.0`, Build `1`):** [`app/build/outputs/apk/debug/app-debug.apk`](app/build/outputs/apk/debug/app-debug.apk) *(or generate & download APK/AAB directly from the AI Studio settings menu)*
+- **Download Debug APK (`v1.0`, Build `1`):** Build outputs (`app/build/`) are excluded by `.gitignore`, so the APK is not stored on the `main` branch. Download it instead from:
+  - **GitHub Actions:** Open the **Actions** tab → **Build DevPocket APK** → download the `DevPocket-debug-apk` artifact (defined in [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)).
+  - **GitHub Releases:** Push a version tag (e.g., `git tag v1.0 && git push origin v1.0`) to automatically attach `app-debug.apk` to the **Releases** page.
+  - **AI Studio:** Export a signed APK or AAB directly from the AI Studio settings menu.
 - **REST API Reference:** [`backend/API.md`](backend/API.md)
 
 ---
@@ -43,7 +46,7 @@ DevPocket is an Android developer toolkit (Kotlin + Jetpack Compose + Material 3
 ## Android Build & Run Instructions
 
 ### Prerequisites
-- Android Studio Ladybug / Meerkat or JDK 11+
+- Android Studio Ladybug / Meerkat or JDK 17+
 - Android SDK 36 (`compileSdk = 36`, `minSdk = 24`)
 
 ### Build Debug APK
